@@ -1,0 +1,30 @@
+name: deploy-production
+on:
+  push:
+    tags: ["forgeline-release-*"]
+permissions:
+  contents: read
+  deployments: write
+concurrency:
+  group: production
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: [self-hosted, forgeline-guest]
+    environment: production
+    timeout-minutes: 20
+    env:
+      COMPOSE_PROJECT_NAME: shop-production
+      GIT_SHA: ${{ github.sha }}
+      SHOP_IMAGE: forgeline-ref-shop:production-${{ github.sha }}
+      SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Tag commit must be on main
+        run: |
+          git fetch origin main
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+      - run: docker compose -f compose.production.yml up -d --build --wait

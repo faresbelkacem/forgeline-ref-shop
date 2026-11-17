@@ -1,0 +1,12 @@
+{
+  "commands": {
+    "setup": ["npm", "ci"],
+    "test": ["npm", "test"],
+    "lint": ["npm", "run", "lint"],
+    "start": ["npm", "start"]
+  },
+  "port": 3000,
+  "health_path": "/health",
+  "test_site_environment": "test_site",
+  "production_environment": "production"
+}

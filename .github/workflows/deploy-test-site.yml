@@ -1,0 +1,25 @@
+name: deploy-test-site
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  deployments: write
+concurrency:
+  group: test-site
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: [self-hosted, forgeline-guest]
+    environment: test_site
+    timeout-minutes: 20
+    env:
+      COMPOSE_PROJECT_NAME: shop-test-site
+      GIT_SHA: ${{ github.sha }}
+      SHOP_IMAGE: forgeline-ref-shop:test-site-${{ github.sha }}
+      SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: docker compose -f compose.test-site.yml up -d --build --wait

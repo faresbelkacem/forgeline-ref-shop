@@ -1,0 +1,20 @@
+{
+  "name": "forgeline-ref-shop",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Forgeline reference repository: a small shop (Node 26, TypeScript 7)",
+  "engines": { "node": ">=26.13.1" },
+  "scripts": {
+    "test": "node --test \"test/*.test.ts\"",
+    "lint": "tsc --noEmit",
+    "start": "node src/index.ts"
+  },
+  "dependencies": {
+    "@sentry/node": "10.15.0"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.6",
+    "typescript": "7.0.2"
+  }
+}

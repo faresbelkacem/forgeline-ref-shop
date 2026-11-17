@@ -1,0 +1,18 @@
+# Demonstration production stack. Deployed by .github/workflows/deploy-production.yml on daemon `sites`.
+# Separate network and port from the test site. Every page says it is a demonstration.
+# Local use: docker compose -p forgeline-e0s9-prod -f compose.production.yml up -d --build
+name: ${COMPOSE_PROJECT_NAME:-shop-production}
+services:
+  shop:
+    build: .
+    image: ${SHOP_IMAGE:-forgeline-ref-shop:production}
+    restart: unless-stopped
+    environment:
+      APP_ENVIRONMENT: production
+      GIT_SHA: ${GIT_SHA:-}
+      SENTRY_DSN: ${SENTRY_DSN:-}
+    ports:
+      - "127.0.0.1:${PRODUCTION_PORT:-8082}:3000"
+    networks: [production]
+networks:
+  production: {}

@@ -1,0 +1,18 @@
+# Test site stack. Deployed by .github/workflows/deploy-test-site.yml on daemon `sites`.
+# Local use: docker compose -p forgeline-e0s9-test -f compose.test-site.yml up -d --build
+name: ${COMPOSE_PROJECT_NAME:-shop-test-site}
+services:
+  shop:
+    build: .
+    image: ${SHOP_IMAGE:-forgeline-ref-shop:test-site}
+    restart: unless-stopped
+    environment:
+      APP_ENVIRONMENT: test_site
+      GIT_SHA: ${GIT_SHA:-}
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      ENABLE_DEBUG_ERRORS: "1"
+    ports:
+      - "127.0.0.1:${TEST_SITE_PORT:-8081}:3000"
+    networks: [test_site]
+networks:
+  test_site: {}
