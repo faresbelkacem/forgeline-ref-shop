@@ -23,10 +23,13 @@ test("no code shows no last valid day", () => {
   assert.equal(t.discountExpiresOn, null);
 });
 
-test("expired code is refused with a clear message", () => {
+test("expired code is refused with a clear message naming the code and last valid day", () => {
   assert.throws(
     () => priceCart([{ productId: "p-200", quantity: 1 }], "SPRING20", now),
-    (e: unknown) => e instanceof CartError && e.reason === "expired" && e.message.includes("2026-05-31"),
+    (e: unknown) =>
+      e instanceof CartError &&
+      e.reason === "expired" &&
+      e.message === "The discount code SPRING20 has expired. Last valid day: 2026-05-31.",
   );
 });
 
@@ -37,7 +40,10 @@ test("code works on its last day", () => {
 });
 
 test("unknown code, unknown product and bad quantity are refused", () => {
-  assert.throws(() => priceCart([{ productId: "p-200", quantity: 1 }], "NOPE", now), /does not exist/);
+  assert.throws(
+    () => priceCart([{ productId: "p-200", quantity: 1 }], "NOPE", now),
+    (e: unknown) => e instanceof CartError && e.reason === "unknown" && e.message === "The code NOPE does not exist.",
+  );
   assert.throws(() => priceCart([{ productId: "zzz", quantity: 1 }], undefined, now), /Unknown product/);
   assert.throws(() => priceCart([{ productId: "p-200", quantity: 0 }], undefined, now), /whole number/);
 });
