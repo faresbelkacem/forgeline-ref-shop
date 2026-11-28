@@ -12,6 +12,7 @@ export interface CartTotal {
   discountCents: number;
   totalCents: number;
   discountCode: string | null;
+  discountExpiresOn: string | null;
 }
 
 export class CartError extends Error {
@@ -51,5 +52,6 @@ export function priceCart(lines: readonly CartLine[], code: string | undefined, 
     discountCents,
     totalCents: subtotalCents - discountCents,
     discountCode: discount?.code ?? null,
+    discountExpiresOn: discount?.expiresOn ?? null,
   };
 }

@@ -15,6 +15,12 @@ test("valid code takes a percentage off", () => {
   assert.equal(t.discountCents, 370);
   assert.equal(t.totalCents, 3330);
   assert.equal(t.discountCode, "WELCOME10");
+  assert.equal(t.discountExpiresOn, "2099-12-31");
+});
+
+test("no code shows no last valid day", () => {
+  const t = priceCart([{ productId: "p-200", quantity: 1 }], undefined, now);
+  assert.equal(t.discountExpiresOn, null);
 });
 
 test("expired code is refused with a clear message", () => {
@@ -27,6 +33,7 @@ test("expired code is refused with a clear message", () => {
 test("code works on its last day", () => {
   const t = priceCart([{ productId: "p-200", quantity: 1 }], "SPRING20", new Date("2026-05-31T23:59:59Z"));
   assert.equal(t.discountCents, 370);
+  assert.equal(t.discountExpiresOn, "2026-05-31");
 });
 
 test("unknown code, unknown product and bad quantity are refused", () => {
