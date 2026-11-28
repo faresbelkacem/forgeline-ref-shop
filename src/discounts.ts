@@ -26,7 +26,7 @@ export function lookupDiscount(
   }
   const today = now.toISOString().slice(0, 10);
   if (today > found.expiresOn) {
-    return { ok: false, reason: "expired", message: `The code ${code} expired on ${found.expiresOn}.` };
+    return { ok: false, reason: "expired", message: `The discount code ${code} has expired. Last valid day: ${found.expiresOn}.` };
   }
   return { ok: true, code: found };
 }

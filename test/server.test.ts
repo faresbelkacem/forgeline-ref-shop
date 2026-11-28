@@ -25,20 +25,45 @@ test("health, products and total answer", async () => {
       body: JSON.stringify({ lines: [{ productId: "p-100", quantity: 1 }], code: "WELCOME10" }),
     });
     assert.equal(res.status, 200);
-    const total = (await res.json()) as { totalCents: number; discountExpiresOn: string | null };
+    const total = (await res.json()) as { totalCents: number; discountCents: number; discountExpiresOn: string | null };
+    assert.equal(total.discountCents, 500);
     assert.equal(total.totalCents, 4499);
     assert.equal(total.discountExpiresOn, "2099-12-31");
   });
 });
 
-test("expired code gives 422 with message", async () => {
+test("expired code gives 422 with expiry message and no cart total", async () => {
   await withServer("test_site", async (base) => {
     const res = await fetch(`${base}/cart/total`, {
       method: "POST",
       body: JSON.stringify({ lines: [{ productId: "p-100", quantity: 1 }], code: "SPRING20" }),
     });
     assert.equal(res.status, 422);
-    assert.match(((await res.json()) as { message: string }).message, /expired/);
+    const body = (await res.json()) as { message: string; totalCents?: number };
+    assert.equal(body.message, "The discount code SPRING20 has expired. Last valid day: 2026-05-31.");
+    assert.equal(body.totalCents, undefined);
+  });
+});
+
+test("unknown code keeps its current message", async () => {
+  await withServer("test_site", async (base) => {
+    const res = await fetch(`${base}/cart/total`, {
+      method: "POST",
+      body: JSON.stringify({ lines: [{ productId: "p-100", quantity: 1 }], code: "NOPE" }),
+    });
+    assert.equal(res.status, 422);
+    assert.equal(((await res.json()) as { message: string }).message, "The code NOPE does not exist.");
+  });
+});
+
+test("cart with no code has no last valid day", async () => {
+  await withServer("test_site", async (base) => {
+    const res = await fetch(`${base}/cart/total`, {
+      method: "POST",
+      body: JSON.stringify({ lines: [{ productId: "p-100", quantity: 1 }] }),
+    });
+    assert.equal(res.status, 200);
+    assert.equal(((await res.json()) as { discountExpiresOn: string | null }).discountExpiresOn, null);
   });
 });
 
