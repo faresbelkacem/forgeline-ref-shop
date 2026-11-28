@@ -25,7 +25,9 @@ test("health, products and total answer", async () => {
       body: JSON.stringify({ lines: [{ productId: "p-100", quantity: 1 }], code: "WELCOME10" }),
     });
     assert.equal(res.status, 200);
-    assert.equal(((await res.json()) as { totalCents: number }).totalCents, 4499);
+    const total = (await res.json()) as { totalCents: number; discountExpiresOn: string | null };
+    assert.equal(total.totalCents, 4499);
+    assert.equal(total.discountExpiresOn, "2099-12-31");
   });
 });
 
