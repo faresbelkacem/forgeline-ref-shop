@@ -67,6 +67,13 @@ test("cart with no code has no last valid day", async () => {
   });
 });
 
+test("home page shows the free delivery notice directly below the title", async () => {
+  await withServer("test_site", async (base) => {
+    const html = await (await fetch(`${base}/`)).text();
+    assert.match(html, /<h1>Forgeline shop<\/h1><p>Free delivery over 50 EUR<\/p>/);
+  });
+});
+
 test("production pages say they are a demonstration", async () => {
   await withServer("production", async (base) => {
     assert.match(await (await fetch(`${base}/`)).text(), /Demonstration production/);
