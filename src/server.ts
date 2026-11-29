@@ -50,7 +50,7 @@ export function createServer(opts: ServerOptions): http.Server {
         return send(
           res,
           200,
-          `<!doctype html><html><head><meta charset="utf-8"><title>Forgeline shop</title></head><body>${banner}<h1>Forgeline shop</h1><p>Free delivery over 50 EUR</p><p>Environment: ${esc(opts.environment)}</p><ul>${items}</ul></body></html>`,
+          `<!doctype html><html><head><meta charset="utf-8"><title>Forgeline shop</title></head><body>${banner}<h1>Forgeline shop</h1><p>Environment: ${esc(opts.environment)}</p><ul>${items}</ul></body></html>`,
           "text/html; charset=utf-8",
         );
       }
